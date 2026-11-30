@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="dark">
+  <title>Audit de sécurité d’un poste Windows – Étude de cas – Cheikh Ahmed Tidiane DIAGNE</title>
+  <meta name="description" content="Étude de cas : audit de sécurité en boîte blanche d’un poste Windows traitant des données de santé, selon l’ANSSI, le CIS Benchmark et la CNIL. Méthode, constats, plan d’action priorisé.">
+  <meta name="author" content="Cheikh Ahmed Tidiane DIAGNE">
+  <link rel="canonical" href="https://cheikh-ahmed-tidiane-diagne.github.io/projet-audit-poste-windows.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Audit de sécurité d’un poste Windows – étude de cas">
+  <meta property="og:description" content="8 points de contrôle, 6 non conformes, 0 indice de compromission et un plan d’action priorisé de P1 à P5.">
+  <meta property="og:url" content="https://cheikh-ahmed-tidiane-diagne.github.io/projet-audit-poste-windows.html">
+  <meta property="og:image" content="https://cheikh-ahmed-tidiane-diagne.github.io/photo.jpg">
+  <meta name="theme-color" content="#050910">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="brand-mark">CD</span><span class="brand-text">cheikh<b>.diagne</b></span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      <ul>
+        <li><a href="./#projets"><span>←</span>Tous les projets</a></li>
+        <li><a href="#methode"><span>02</span>Méthode</a></li>
+        <li><a href="#resultats"><span>03</span>Résultats</a></li>
+        <li><a href="#plan"><span>05</span>Plan d’action</a></li>
+        <li><a href="./#contact"><span>@</span>Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+  <div class="case-hero">
+    <div class="wrap">
+      <p class="crumb"><a href="./">~</a> / <a href="./#projets">projets</a> / audit-poste-windows</p>
+      <span class="feat-label">★ Projet phare · étude de cas</span>
+      <h1>Audit de sécurité d’un poste Windows traitant des données de santé</h1>
+      <p class="lead">Comment mesurer, en une séance, le niveau de sécurité du poste d’un secrétariat médical, prouver qu’il n’est pas compromis et proposer au cabinet un plan de correction réaliste ?</p>
+      <dl class="meta-grid">
+        <div><dt>Rôle</dt><dd>Auditeur – projet individuel</dd></div>
+        <div><dt>Cadre</dt><dd>BUT R&amp;T Cybersécurité · ressource R5.10</dd></div>
+        <div><dt>Date</dt><dd>21 octobre 2026</dd></div>
+        <div><dt>Type d’audit</dt><dd>Configuration, en boîte blanche (accès administrateur)</dd></div>
+        <div><dt>Référentiels</dt><dd>ANSSI / CFSSI · CIS Benchmark Windows 10 · CNIL</dd></div>
+        <div><dt>Outils</dt><dd>PowerShell · Sysinternals · consoles Windows</dd></div>
+      </dl>
+      <ul class="kpis">
+        <li class="k-red"><b>6/8</b>points non conformes</li>
+        <li class="k-amber"><b>2/8</b>partiellement conformes</li>
+        <li class="k-green"><b>0</b>indice de compromission</li>
+        <li class="k-red"><b>2</b>points critiques (P1)</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="case-section" id="contexte">
+    <div class="wrap">
+      <p class="kicker">01 — Le contexte</p>
+      <h2>Un poste d’accueil, des données de santé</h2>
+      <div class="prose">
+        <p>Le scénario du TP : le poste de la secrétaire d’un cabinet médical qui regroupe un médecin généraliste et plusieurs professionnels de santé. Elle y gère les rendez-vous et les encaissements, et le poste héberge le dossier patient : les dossiers médicaux, réservés aux soignants, et les mutuelles, réservées au secrétariat.</p>
+        <p>Les données de santé font partie des catégories particulières protégées par le RGPD (article 9). Le secret médical est donc l’enjeu central de l’audit, et le niveau d’exigence attendu est élevé.</p>
+      </div>
+      <ol class="objectives">
+        <li>Mesurer le niveau de sécurité global du poste pour le faire progresser (durcissement).</li>
+        <li>Vérifier que le poste n’est pas compromis : processus, services, persistance.</li>
+        <li>Valider sa conformité au référentiel d’audit d’un poste Windows de l’ANSSI.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="case-section" id="methode">
+    <div class="wrap">
+      <p class="kicker">02 — Ma méthode</p>
+      <h2>Une démarche identique pour chacun des 8 points de contrôle</h2>
+      <ol class="pipeline">
+        <li><strong>Objectif</strong>Ce que le contrôle doit garantir et le risque visé.</li>
+        <li><strong>Méthode</strong>Commandes PowerShell, consoles Windows et outils Sysinternals.</li>
+        <li><strong>Constats</strong>Captures annotées avec un code couleur : écart, attention, conforme.</li>
+        <li><strong>Analyse</strong>Ce qu’un attaquant pourrait réellement en faire sur ce poste.</li>
+        <li><strong>Verdict</strong>Conformité, criticité, priorité et recommandations concrètes.</li>
+      </ol>
+      <ul class="scale">
+        <li class="sev-crit">Critique → P1 : immédiat</li>
+        <li class="sev-high">Élevée → P2 : moins d’un mois</li>
+        <li class="sev-med">Moyenne → P3 : moins de trois mois</li>
+        <li class="sev-low">Faible → P4 : moins de six mois</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="case-section" id="resultats">
+    <div class="wrap">
+      <p class="kicker">03 — Le résultat en un coup d’œil</p>
+      <h2>Aucune compromission, mais un durcissement très insuffisant</h2>
+      <div class="table-wrap">
+        <table class="audit">
+          <thead>
+            <tr><th>Point</th><th>Constat principal</th><th>Verdict</th><th>Criticité</th><th>Priorité</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td><strong>Séquence de démarrage</strong> – BIOS hérité sans Secure Boot, volumes C: et D: non chiffrés</td><td><span class="v v-ko">Non conforme</span></td><td><span class="sev sev-high">Élevée</span></td><td>P2</td></tr>
+            <tr><td>02</td><td><strong>Processus et services</strong> – rien de malveillant ; 9 entrées de démarrage « non vérifiées » à contrôler</td><td><span class="v v-mid">Partiel</span></td><td><span class="sev sev-low">Faible</span></td><td>P4</td></tr>
+            <tr><td>03</td><td><strong>Gestion des comptes</strong> – tous les comptes sont administrateurs, mots de passe sans contrainte</td><td><span class="v v-ko">Non conforme</span></td><td><span class="sev sev-crit">Critique</span></td><td>P1</td></tr>
+            <tr><td>04</td><td><strong>Sécurité du système</strong> – 12 options de sécurité déviantes, SMBv1 activé, jamais d’analyse antivirus complète</td><td><span class="v v-ko">Non conforme</span></td><td><span class="sev sev-high">Élevée</span></td><td>P2</td></tr>
+            <tr><td>05</td><td><strong>Permissions NTFS</strong> – restrictions contournables (administrateurs partout, disque en clair)</td><td><span class="v v-ko">Non conforme</span></td><td><span class="sev sev-high">Élevée</span></td><td>P2</td></tr>
+            <tr><td>06</td><td><strong>Journalisation</strong> – échecs de connexion et accès aux dossiers non tracés, journal écrasé</td><td><span class="v v-ko">Non conforme</span></td><td><span class="sev sev-med">Moyenne</span></td><td>P3</td></tr>
+            <tr><td>07</td><td><strong>Applications et mises à jour</strong> – Windows 10 1511, sans correctif de sécurité depuis 2017</td><td><span class="v v-ko">Non conforme</span></td><td><span class="sev sev-crit">Critique</span></td><td>P1</td></tr>
+            <tr><td>08</td><td><strong>Filtrage et services réseau</strong> – pare-feu actif mais permissif, NetBIOS, LLMNR et Teredo actifs</td><td><span class="v v-mid">Partiel</span></td><td><span class="sev sev-med">Moyenne</span></td><td>P3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-section" id="constats">
+    <div class="wrap">
+      <p class="kicker">04 — Les constats majeurs</p>
+      <h2>Cinq écarts qui suffiraient à compromettre le secret médical</h2>
+      <div class="findings">
+        <article class="panel hud finding">
+          <div class="head"><span class="sev sev-crit">Critique</span><span class="sev sev-crit">P1</span></div>
+          <h3>Un système abandonné depuis 2017</h3>
+          <p>Windows 10 version 1511 ne reçoit plus aucun correctif de sécurité depuis le 10 octobre 2017. Des failles comme PrintNightmare restent exploitables, alors que le spouleur d’impression est démarré.</p>
+          <p class="fix"><b>CORRECTIF</b> · Migrer vers un Windows maintenu (UEFI, Secure Boot, TPM 2.0) et, d’ici là, réduire l’exposition réseau.</p>
+        </article>
+        <article class="panel hud finding">
+          <div class="head"><span class="sev sev-crit">Critique</span><span class="sev sev-crit">P1</span></div>
+          <h3>Tous les utilisateurs sont administrateurs</h3>
+          <p>Les cinq comptes nominatifs, dont celui d’un stagiaire parti depuis plus de deux ans, sont membres du groupe Administrateurs. Une simple pièce jointe piégée obtiendrait les pleins pouvoirs sur le poste et sur tous les dossiers patients.</p>
+          <p class="fix"><b>CORRECTIF</b> · Retirer les droits d’administration, créer un compte d’administration dédié, supprimer le compte du stagiaire.</p>
+        </article>
+        <article class="panel hud finding">
+          <div class="head"><span class="sev sev-crit">Critique</span><span class="sev sev-crit">P1</span></div>
+          <h3>Des mots de passe sans aucune contrainte</h3>
+          <p>Longueur minimale de 0 caractère, aucune complexité, aucun historique et aucun verrouillage configuré : rien n’empêche un mot de passe trivial, ni sa réutilisation à l’échéance.</p>
+          <p class="fix"><b>CORRECTIF</b> · 12 caractères minimum avec complexité (CNIL), historique de 24, verrouillage après 5 à 10 essais.</p>
+        </article>
+        <article class="panel hud finding">
+          <div class="head"><span class="sev sev-high">Élevée</span><span class="sev sev-high">P2</span></div>
+          <h3>Des données de santé stockées en clair</h3>
+          <p>BitLocker est désactivé sur les deux volumes et le poste démarre en BIOS hérité, sans Secure Boot. Le vol du poste, exposé à l’accueil, suffirait à lire tous les dossiers hors ligne.</p>
+          <p class="fix"><b>CORRECTIF</b> · BitLocker avec TPM et code PIN, clé de récupération conservée hors du poste.</p>
+        </article>
+        <article class="panel hud finding">
+          <div class="head"><span class="sev sev-high">Élevée</span><span class="sev sev-med">P2 – P3</span></div>
+          <h3>Une exposition réseau sans traçabilité</h3>
+          <p>SMBv1 (le protocole exploité par WannaCry), NetBIOS, LLMNR et Teredo sont actifs. Les échecs de connexion et les accès au dossier patient ne sont pas journalisés, et le journal de 20 Mo est écrasé sans alerte.</p>
+          <p class="fix"><b>CORRECTIF</b> · Désactiver les protocoles hérités, déployer une stratégie d’audit avancée et exporter les journaux.</p>
+        </article>
+        <article class="panel hud finding">
+          <div class="head"><span class="v v-ok">Points sains</span></div>
+          <h3>Ce qui fonctionne déjà</h3>
+          <ul class="goods">
+            <li>Aucun processus, service ou programme de démarrage malveillant</li>
+            <li>Processus signés par leurs éditeurs</li>
+            <li>Antivirus actif, signatures à jour</li>
+            <li>Empreintes LM non stockées</li>
+            <li>Pare-feu actif sur les 3 profils</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="case-section" id="plan">
+    <div class="wrap">
+      <p class="kicker">05 — Le plan d’action</p>
+      <h2>Prioriser par le risque, pas par la facilité</h2>
+      <ol class="plan">
+        <li><div class="when p1"><b>P1</b><span>immédiat</span></div><div>Retirer les utilisateurs du groupe Administrateurs, désactiver les comptes du stagiaire et Invité, imposer une politique de mots de passe robuste puis forcer leur changement, désactiver SMBv1 et lancer la migration du système.</div></li>
+        <li><div class="when p2"><b>P2</b><span>moins d’un mois</span></div><div>Chiffrer les volumes avec BitLocker, passer en UEFI avec Secure Boot, appliquer les 12 options de sécurité (verrouillage de session, signature SMB, NTLMv2), poser les droits du dossier patient par groupe métier, lancer une analyse antivirus complète.</div></li>
+        <li><div class="when p3"><b>P3</b><span>moins de trois mois</span></div><div>Déployer la stratégie d’audit avancée et tracer les accès au dossier patient, agrandir et exporter les journaux, désactiver NetBIOS, LLMNR, Teredo et WPAD, journaliser le pare-feu et filtrer les flux sortants.</div></li>
+        <li><div class="when p4"><b>P4</b><span>moins de six mois</span></div><div>Contrôler l’empreinte des binaires non vérifiés, désinstaller les logiciels et tâches inutiles, retirer les outils d’audit du poste.</div></li>
+        <li><div class="when p5"><b>P5</b><span>en continu</span></div><div>Revue annuelle des comptes et des droits, sauvegardes chiffrées et testées, sensibilisation du personnel, audit de contrôle après correction.</div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="case-section" id="commandes">
+    <div class="wrap">
+      <p class="kicker">06 — Sous le capot</p>
+      <h2>Quelques commandes de l’audit</h2>
+<pre class="code"><span class="c"># 01 · Démarrage et chiffrement</span>
+<span class="k">msinfo32</span> ; <span class="k">bcdedit</span> /enum ; <span class="k">manage-bde</span> -status
+
+<span class="c"># 03 · Comptes et privilèges</span>
+<span class="k">net</span> user ; <span class="k">net</span> localgroup Administrateurs
+
+<span class="c"># 04 · Protocoles hérités et antivirus</span>
+<span class="k">Get-WindowsOptionalFeature</span> -Online -FeatureName SMB1Protocol
+<span class="k">Get-MpComputerStatus</span>
+
+<span class="c"># 06 · Journalisation</span>
+<span class="k">auditpol</span> /get /category:*
+
+<span class="c"># 08 · Pare-feu et ports en écoute</span>
+<span class="k">Get-NetFirewallProfile</span> ; <span class="k">netstat</span> -ano
+
+<span class="c"># Outils Sysinternals</span>
+<span class="p">Process Explorer</span> · <span class="p">Autoruns</span> · <span class="p">AccessEnum</span></pre>
+    </div>
+  </section>
+
+  <section class="case-section" id="limites">
+    <div class="wrap">
+      <p class="kicker">07 — Limites assumées</p>
+      <h2>Ce que l’audit ne couvre pas</h2>
+      <ul class="limits">
+        <li>Un audit ponctuel, réalisé sur une machine virtuelle : les contrôles physiques (BIOS, boîtier) n’étaient pas applicables.</li>
+        <li>Le service VirusTotal n’a pas pu être joint depuis le poste : la réputation des exécutables n’a pas été vérifiée.</li>
+        <li>Certains outils Sysinternals ont été lancés sans élévation de privilèges, ce qui a masqué une partie des informations.</li>
+        <li>Aucun test d’intrusion ni cassage de mots de passe : la robustesse est évaluée à partir de la politique configurée.</li>
+        <li>Les droits du dossier patient et la stratégie de verrouillage sont à vérifier lors d’un audit de contrôle.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="case-section" id="competences-mobilisees">
+    <div class="wrap">
+      <p class="kicker">08 — Ce que ce projet démontre</p>
+      <h2>Les compétences mobilisées</h2>
+      <ul class="proves">
+        <li><strong>Méthode d’auditeur</strong>Une démarche structurée et reproductible, de l’objectif au verdict.</li>
+        <li><strong>Référentiels</strong>Recommandations ANSSI, CIS Benchmark et règles CNIL appliquées à un cas réel.</li>
+        <li><strong>Durcissement Windows</strong>Comptes, chiffrement, protocoles, journalisation, pare-feu.</li>
+        <li><strong>Analyse de risque</strong>Chaque écart traduit en scénario d’attaque concret et en priorité.</li>
+        <li><strong>Communication</strong>Un plan d’action lisible par un responsable de cabinet, pas seulement par un technicien.</li>
+        <li><strong>Rigueur</strong>Des limites et des réserves exposées honnêtement.</li>
+      </ul>
+      <div class="panel hud cta-box">
+        <p>Le rapport d’audit complet est classé en diffusion restreinte. Je peux le présenter en entretien.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="./#contact">Me contacter</a>
+          <a class="btn" href="./#projets">← Retour aux projets</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Cheikh Ahmed Tidiane DIAGNE</span>
+    <span>site statique · 0 cookie · 0 traceur · CSP stricte · <a href="mentions-legales.html">Mentions légales</a></span>
+  </div>
+</footer>
+</body>
+</html>
