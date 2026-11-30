@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cheikh-ahmed-tidiane-diagne.github.io/sitemap.xml
