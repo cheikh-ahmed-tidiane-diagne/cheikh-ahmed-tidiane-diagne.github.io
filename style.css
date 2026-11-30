@@ -43,6 +43,7 @@ body {
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 ::selection { background: rgba(34, 211, 238, .35); color: #fff; }
